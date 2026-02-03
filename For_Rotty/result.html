@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天我要暴打你 - 结算页面</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .result-images {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+        }
+        .result-image {
+            text-align: center;
+        }
+        .result-image img {
+            width: 250px;
+            height: 300px;
+            object-fit: contain;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background-color: white;
+        }
+        .result-message {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff4d4d;
+            margin: 30px 0;
+            line-height: 1.5;
+        }
+        .congrats-message {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+        .restart-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>战斗结束！</h1>
+        <div class="congrats-message">恭喜你获得胜利！</div>
+        <div class="result-images">
+            <div class="result-image">
+                <h3>你</h3>
+                <img src="assets/user_success.png" alt="胜利的你">
+            </div>
+            <div class="result-image">
+                <h3>Boss</h3>
+                <img src="assets/boss_failed.png" alt="失败的Boss">
+            </div>
+        </div>
+        <div class="result-message">
+            <p>你成功暴打了对手！</p>
+            <p>你的拳头和脚踢让对手彻底认输！</p>
+            <p>从今以后，你就是这个战场的王者！</p>
+        </div>
+        <button class="restart-btn" onclick="restartGame()">再来一局</button>
+    </div>
+    <script>
+        function restartGame() {
+            localStorage.removeItem('user_name');
+            localStorage.removeItem('boss_name');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

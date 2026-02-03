@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天我要暴打你 - 单页面版</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        /* 通用样式 */
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        /* 页面容器 */
+        .page {
+            display: none;
+            min-height: 80vh;
+        }
+        .page.active {
+            display: block;
+        }
+        /* 战斗页面特殊处理 */
+        #fight_page.active {
+            display: block;
+        }
+        /* 输入页面样式 */
+        #input_page {
+            min-height: 80vh;
+            display: none;
+        }
+        #input_page.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .input-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 600px;
+        }
+        .form-group {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+            font-size: 18px;
+        }
+        input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            border: 2px solid #ff4d4d;
+            border-radius: 5px;
+            font-size: 16px;
+            text-align: center;
+        }
+        .avatar-section {
+            margin: 30px 0;
+        }
+        .avatar-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .avatar-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .avatar {
+            text-align: center;
+            margin: 0 30px;
+        }
+        .avatar img {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            border: 2px solid #ff4d4d;
+            border-radius: 10px;
+            background-color: white;
+        }
+        .avatar .name-input {
+            margin-top: 10px;
+        }
+        .avatar .name-input input {
+            width: 200px;
+            padding: 10px;
+            border: 2px solid #ff4d4d;
+            border-radius: 5px;
+            font-size: 14px;
+            text-align: center;
+        }
+        button {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background-color: #ff3333;
+            transform: scale(1.05);
+        }
+        /* 战斗页面样式 */
+        .name-display {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .battle-area {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+        }
+        .character {
+            text-align: center;
+        }
+        .character img {
+            width: 300px;
+            height: 300px;
+            object-fit: contain;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+        .character img.rotate-right {
+            transform: rotate(15deg);
+        }
+        .character img.rotate-left {
+            transform: rotate(-15deg);
+        }
+        .character img.boss-punch {
+            animation: bossPunch 666ms ease;
+        }
+        .character img.boss-kick {
+            animation: bossKick 666ms ease;
+        }
+        @keyframes bossPunch {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        @keyframes bossKick {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shake 1s ease-in-out;
+        }
+        .action-buttons {
+            text-align: center;
+            margin: 40px 0;
+        }
+        .action-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        .action-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .action-btn.final-ex {
+            background-color: #ff4d4d;
+        }
+        .action-btn.final-ex:disabled {
+            background-color: #ccc;
+        }
+        .action-btn.final-ex:hover:not(:disabled) {
+            background-color: #ff3333;
+        }
+        .hit-counter {
+            text-align: center;
+            font-size: 20px;
+            margin: 20px 0;
+        }
+        .message {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff4d4d;
+            margin: 20px 0;
+            min-height: 50px;
+        }
+        .battle-log {
+            margin: 30px auto;
+            width: 80%;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f9f9f9;
+        }
+        .battle-log p {
+            margin: 5px 0;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .battle-log p:nth-child(odd) {
+            background-color: #f0f0f0;
+        }
+        /* 结算页面样式 */
+        #result_page {
+            min-height: 80vh;
+            display: none;
+        }
+        #result_page.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .result-container {
+            max-width: 800px;
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .congrats-message {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 20px 0;
+        }
+        .result-images {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 40px 0;
+            gap: 50px;
+        }
+        .result-image {
+            text-align: center;
+        }
+        .result-image img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+        .result-image .character-name {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .result-message {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff4d4d;
+            margin: 30px 0;
+            line-height: 1.5;
+        }
+        .restart-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+        .restart-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 输入页面 -->
+        <div id="input_page" class="page active">
+            <div class="input-container">
+                <h1>今天我要暴打你</h1>
+                <form id="nameForm">
+                    <div class="avatar-section">
+                        
+                        <div class="avatar-container">
+                            <div class="avatar">
+                                <img src="assets/user_image.png" alt="你的虚拟形象">
+                                <div class="name-input">
+                                    <input type="text" id="user_name" name="user_name" required placeholder="请输入你的名字">
+                                </div>
+                            </div>
+                            <div class="avatar">
+                                <img src="assets/boss_image.png" alt="BOSS的虚拟形象">
+                                <div class="name-input">
+                                    <input type="text" id="boss_name" name="boss_name" required placeholder="请输入BOSS的名字">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit">开始暴打</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 战斗页面 -->
+        <div id="fight_page" class="page">
+            <h1>今天我要暴打你</h1>
+            <div class="name-display">
+                <span id="display_user_name">加载中...</span> VS <span id="display_boss_name">加载中...</span>
+            </div>
+            <div class="battle-area">
+                <div class="character">
+                    <h2 id="character_user_name">你</h2>
+                    <img id="user_image" src="assets/user_image.png" alt="你的角色">
+                </div>
+                <div class="character">
+                    <h2 id="character_boss_name">BOSS</h2>
+                    <img id="boss_image" src="assets/boss_image.png" alt="BOSS角色">
+                </div>
+            </div>
+            <div class="message" id="action_message"></div>
+            <div class="hit-counter">
+                拳击次数: <span id="punch_count">0</span> | 踢击次数: <span id="kick_count">0</span> | 总次数: <span id="total_count">0</span>
+            </div>
+            <div class="battle-log" id="battle_log">
+                <p>游戏开始！准备暴打对手！</p>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn" id="punch_btn">拳击</button>
+                <button class="action-btn" id="kick_btn">踢击</button>
+                <button class="action-btn final-ex" id="final_ex_btn" disabled>Final EX</button>
+            </div>
+        </div>
+
+        <!-- 结算页面 -->
+        <div id="result_page" class="page">
+            <div class="result-container">
+                <h1>战斗结束！</h1>
+                <div class="congrats-message">恭喜你获得胜利！</div>
+                <div class="result-images">
+                    <div class="result-image">
+                        <img src="assets/user_success.png" alt="胜利的你">
+                        <div class="character-name" id="result_user_name"></div>
+                    </div>
+                    <div class="result-image">
+                        <img src="assets/boss_failed.png" alt="失败的Boss">
+                        <div class="character-name" id="result_boss_name"></div>
+                    </div>
+                </div>
+                <div class="result-message" id="result_message">
+                    <p>你成功暴打了对手！</p>
+                    <p>你的拳头和脚踢让对手彻底认输！</p>
+                    <p>从今以后，你就是这个战场的王者！</p>
+                </div>
+                <button class="restart-btn" id="restart_btn">再来一局</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let user_name = '';
+        let boss_name = '';
+        let punchCount = 0;
+        let kickCount = 0;
+        let totalCount = 0;
+
+        // DOM元素
+        const inputPage = document.getElementById('input_page');
+        const fightPage = document.getElementById('fight_page');
+        const resultPage = document.getElementById('result_page');
+        const nameForm = document.getElementById('nameForm');
+        const displayUserName = document.getElementById('display_user_name');
+        const displayBossName = document.getElementById('display_boss_name');
+        const userImage = document.getElementById('user_image');
+        const bossImage = document.getElementById('boss_image');
+        const actionMessage = document.getElementById('action_message');
+        const punchCountEl = document.getElementById('punch_count');
+        const kickCountEl = document.getElementById('kick_count');
+        const totalCountEl = document.getElementById('total_count');
+        const battleLog = document.getElementById('battle_log');
+        const punchBtn = document.getElementById('punch_btn');
+        const kickBtn = document.getElementById('kick_btn');
+        const finalExBtn = document.getElementById('final_ex_btn');
+        const restartBtn = document.getElementById('restart_btn');
+
+        // 切换页面
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // 显示目标页面
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // 添加战斗日志
+        function addBattleLog(message) {
+            const logEntry = document.createElement('p');
+            logEntry.textContent = message;
+            battleLog.appendChild(logEntry);
+            battleLog.scrollTop = battleLog.scrollHeight;
+        }
+
+        // 更新击中次数
+        function updateHitCount() {
+            punchCountEl.textContent = punchCount;
+            kickCountEl.textContent = kickCount;
+            totalCountEl.textContent = totalCount;
+        }
+
+        // 更新Final EX按钮状态
+        function updateFinalExStatus() {
+            if (totalCount >= 6) {
+                finalExBtn.disabled = false;
+            }
+        }
+
+        // 重置战斗状态
+        function resetBattle() {
+            punchCount = 0;
+            kickCount = 0;
+            totalCount = 0;
+            updateHitCount();
+            finalExBtn.disabled = true;
+            userImage.src = 'assets/user_image.png';
+            bossImage.src = 'assets/boss_image.png';
+            actionMessage.textContent = '';
+            // 清空战斗日志
+            battleLog.innerHTML = '<p>游戏开始！准备暴打对手！</p>';
+        }
+
+        // 输入页面表单提交
+        nameForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            user_name = document.getElementById('user_name').value;
+            boss_name = document.getElementById('boss_name').value;
+            displayUserName.textContent = user_name;
+            displayBossName.textContent = boss_name;
+            // 更新角色名称
+            document.getElementById('character_user_name').textContent = user_name;
+            document.getElementById('character_boss_name').textContent = boss_name;
+            resetBattle();
+            showPage('fight_page');
+        });
+
+        // 拳击功能
+        punchBtn.addEventListener('click', function() {
+            punchCount++;
+            totalCount++;
+            updateHitCount();
+            updateFinalExStatus();
+
+            // 更新图片和消息
+            userImage.src = 'assets/user_punch.png';
+            userImage.classList.add('rotate-right');
+            bossImage.src = 'assets/boss_punched.jpg';
+            bossImage.classList.add('boss-punch');
+            actionMessage.textContent = '薅你头发！';
+
+            // 添加战斗日志
+            addBattleLog(`${user_name} 使用了拳击！`);
+            addBattleLog('薅你头发！');
+
+            // 重置动画和消息 - 第一步：恢复图片位置
+            setTimeout(() => {
+                userImage.classList.remove('rotate-right');
+                bossImage.classList.remove('boss-punch');
+            }, 333);
+            // 第二步：恢复图片本身
+            setTimeout(() => {
+                userImage.src = 'assets/user_image.png';
+                bossImage.src = 'assets/boss_image.png';
+                actionMessage.textContent = '';
+            }, 666);
+        });
+
+        // 踢击功能
+        kickBtn.addEventListener('click', function() {
+            kickCount++;
+            totalCount++;
+            updateHitCount();
+            updateFinalExStatus();
+
+            // 更新图片和消息
+            userImage.src = 'assets/user_kick.png';
+            userImage.classList.add('rotate-left');
+            bossImage.src = 'assets/boss_kicked.png';
+            bossImage.classList.add('boss-kick');
+            actionMessage.textContent = '跪下吧你！';
+
+            // 添加战斗日志
+            addBattleLog(`${user_name} 使用了踢击！`);
+            addBattleLog('跪下吧你！');
+
+            // 重置动画和消息 - 第一步：恢复图片位置
+            setTimeout(() => {
+                userImage.classList.remove('rotate-left');
+                bossImage.classList.remove('boss-kick');
+            }, 333);
+            // 第二步：恢复图片本身
+            setTimeout(() => {
+                userImage.src = 'assets/user_image.png';
+                bossImage.src = 'assets/boss_image.png';
+                actionMessage.textContent = '';
+            }, 666);
+        });
+
+        // Final EX功能
+        finalExBtn.addEventListener('click', function() {
+            // 更新图片和消息
+            userImage.src = 'assets/user_final_ex.png';
+            userImage.classList.add('shake');
+            bossImage.src = 'assets/boss_final_ex.png';
+            bossImage.classList.add('shake');
+            actionMessage.textContent = '给爷道歉！';
+
+            // 添加战斗日志
+            addBattleLog(`${user_name} 使用了Final EX！`);
+            addBattleLog('给爷道歉！');
+
+            // 延迟跳转到结算页面
+            setTimeout(() => {
+                // 移除震动效果
+                userImage.classList.remove('shake');
+                bossImage.classList.remove('shake');
+                // 显示用户和BOSS的名字
+                document.getElementById('result_user_name').textContent = user_name;
+                document.getElementById('result_boss_name').textContent = boss_name;
+                // 更新结算页面文案
+                const resultMessage = document.getElementById('result_message');
+                resultMessage.innerHTML = `
+                    <p>${user_name}成功暴打了${boss_name}！</p>
+                    <p>祸不单行，${boss_name}的股票账户从此一路向下</p>
+                    <p>从今以后，${user_name}就是峡谷传奇！</p>
+                `;
+                showPage('result_page');
+            }, 2000);
+        });
+
+        // 再来一局
+        restartBtn.addEventListener('click', function() {
+            showPage('input_page');
+            // 清空输入框
+            document.getElementById('user_name').value = '';
+            document.getElementById('boss_name').value = '';
+        });
+    </script>
+</body>
+</html>
